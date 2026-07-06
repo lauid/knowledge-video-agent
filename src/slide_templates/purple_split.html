@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1920px;
+    height: 1080px;
+    font-family: "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+  }
+
+  .slide {
+    width: 1920px;
+    height: 1080px;
+    position: relative;
+    display: flex;
+    color: #1a1a2e;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    overflow: hidden;
+  }
+
+  /* 左侧色块 */
+  .side-panel {
+    width: 480px;
+    height: 100%;
+    background: linear-gradient(160deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 80px 50px;
+    color: #fff;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .side-panel::before {
+    content: '';
+    position: absolute;
+    width: 500px; height: 500px;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 50%;
+    top: -200px; right: -200px;
+  }
+  .side-panel::after {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 50%;
+    bottom: -100px; left: -100px;
+  }
+
+  .side-num {
+    font-size: 180px;
+    font-weight: 900;
+    line-height: 1;
+    text-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    position: relative;
+    z-index: 1;
+  }
+  .side-label {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 8px;
+    margin-top: 16px;
+    opacity: 0.9;
+    position: relative;
+    z-index: 1;
+  }
+  .side-divider {
+    width: 80px; height: 4px;
+    background: rgba(255,255,255,0.6);
+    margin: 40px 0;
+    border-radius: 2px;
+    position: relative;
+    z-index: 1;
+  }
+  .side-topic {
+    font-size: 30px;
+    text-align: center;
+    line-height: 1.5;
+    opacity: 0.85;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 右侧内容 */
+  .content {
+    flex: 1;
+    padding: 100px 90px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .heading {
+    font-size: 72px;
+    font-weight: 900;
+    line-height: 1.3;
+    color: #1a1a2e;
+    margin-bottom: 50px;
+    position: relative;
+  }
+  .heading::after {
+    content: '';
+    display: block;
+    width: 100px; height: 8px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    border-radius: 4px;
+    margin-top: 24px;
+  }
+
+  .bullets {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+  .bullet {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    font-size: 48px;
+    color: #2d3748;
+    font-weight: 500;
+  }
+  .bullet .icon {
+    flex-shrink: 0;
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 28px;
+    font-weight: 900;
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+  }
+
+  .illustration {
+    position: absolute;
+    right: 60px;
+    bottom: 60px;
+    width: 360px;
+    height: 360px;
+    object-fit: contain;
+  }
+</style>
+</head>
+<body>
+  <div class="slide">
+    <div class="side-panel">
+      <div class="side-num">{{ "%02d" % segment.id }}</div>
+      <div class="side-label">PART</div>
+      <div class="side-divider"></div>
+      <div class="side-topic">{{ topic }}</div>
+    </div>
+
+    <div class="content">
+      <h1 class="heading">{{ segment.heading }}</h1>
+
+      <div class="bullets">
+        {% for bullet in segment.bullets %}
+        <div class="bullet">
+          <span class="icon">{{ loop.index }}</span>
+          <span>{{ bullet }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if illustration_url %}
+      <img class="illustration" src="{{ illustration_url }}" alt="">
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1920px;
+    height: 1080px;
+    font-family: "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+  }
+
+  .slide {
+    width: 1920px;
+    height: 1080px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    color: #ffffff;
+    /* 深色渐变背景,比纯色更有质感 */
+    background:
+      radial-gradient(ellipse at top left, rgba(233, 69, 96, 0.25), transparent 50%),
+      radial-gradient(ellipse at bottom right, rgba(45, 78, 203, 0.3), transparent 50%),
+      linear-gradient(135deg, #0f0c29 0%, #1a1a2e 50%, #16213e 100%);
+    overflow: hidden;
+  }
+
+  /* ---- 顶部装饰条 ---- */
+  .top-bar {
+    height: 8px;
+    background: linear-gradient(90deg, #e94560, #f5a623, #4facfe);
+    flex-shrink: 0;
+  }
+
+  /* ---- 装饰性几何图形(增加视觉层次) ---- */
+  .deco-circle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.08;
+  }
+  .deco-1 { width: 600px; height: 600px; right: -150px; top: -150px; background: #e94560; }
+  .deco-2 { width: 400px; height: 400px; left: -100px; bottom: -100px; background: #4facfe; }
+
+  /* ---- 内容区 ---- */
+  .content {
+    flex: 1;
+    padding: 90px 110px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ---- 序号标签 ---- */
+  .index-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 28px;
+    font-weight: 700;
+    color: #e94560;
+    margin-bottom: 28px;
+    letter-spacing: 2px;
+  }
+  .index-tag .num {
+    font-size: 56px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #e94560, #f5a623);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+  .index-tag .bar {
+    width: 60px; height: 4px; background: #e94560; border-radius: 2px;
+  }
+
+  /* ---- 标题 ---- */
+  .heading {
+    font-size: 76px;
+    font-weight: 900;
+    line-height: 1.25;
+    margin-bottom: 24px;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  .heading-underline {
+    width: 120px;
+    height: 6px;
+    background: linear-gradient(90deg, #e94560, transparent);
+    border-radius: 3px;
+    margin-bottom: 60px;
+  }
+
+  /* ---- 要点列表 ---- */
+  .bullets {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    flex: 1;
+  }
+  .bullet {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    font-size: 46px;
+    line-height: 1.4;
+    font-weight: 400;
+  }
+  .bullet .dot {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e94560, #f5a623);
+    box-shadow: 0 0 16px rgba(233, 69, 96, 0.5);
+  }
+
+  /* ---- 底部信息栏 ---- */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 110px 50px;
+    font-size: 28px;
+    color: rgba(255,255,255,0.45);
+    z-index: 2;
+  }
+  .footer .topic { font-weight: 700; }
+
+  /* ---- 可选配图区(为方案E预留) ---- */
+  .illustration {
+    position: absolute;
+    right: 80px;
+    bottom: 120px;
+    width: 480px;
+    height: 480px;
+    object-fit: contain;
+    opacity: 0.95;
+    z-index: 1;
+  }
+</style>
+</head>
+<body>
+  <div class="slide">
+    <div class="top-bar"></div>
+    <div class="deco-circle deco-1"></div>
+    <div class="deco-circle deco-2"></div>
+
+    <div class="content">
+      <div class="index-tag">
+        <span class="num">{{ "%02d" % segment.id }}</span>
+        <span class="bar"></span>
+        <span>PART</span>
+      </div>
+
+      <h1 class="heading">{{ segment.heading }}</h1>
+      <div class="heading-underline"></div>
+
+      <div class="bullets">
+        {% for bullet in segment.bullets %}
+        <div class="bullet">
+          <span class="dot"></span>
+          <span>{{ bullet }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if illustration_url %}
+    <img class="illustration" src="{{ illustration_url }}" alt="">
+    {% endif %}
+
+    <div class="footer">
+      <span class="topic">{{ topic }}</span>
+      <span>知识视频 Agent</span>
+    </div>
+  </div>
+</body>
+</html>
