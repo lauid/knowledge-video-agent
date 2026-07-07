@@ -104,6 +104,7 @@ class SlideAgent:
     @staticmethod
     def _find_chromium() -> Optional[str]:
         """查找系统chromium可执行文件"""
+        import glob as glob_mod
         for path in [
             "/usr/bin/chromium",
             "/usr/bin/chromium-browser",
@@ -112,4 +113,7 @@ class SlideAgent:
         ]:
             if os.path.exists(path):
                 return path
+        cache_dirs = glob_mod.glob(os.path.expanduser("~/Library/Caches/ms-playwright/chromium-*/chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"))
+        if cache_dirs:
+            return cache_dirs[0]
         return None  # 让playwright用自己的chromium

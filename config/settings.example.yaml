@@ -43,6 +43,8 @@ slide:
   text_color: "#ffffff"
   font_path: "assets/fonts/SourceHanSansCN-Regular.otf"
   # 若系统无中文字体,会自动回退
+  # 幻灯片模板: modern_dark | purple_split | tech_code
+  template: "modern_dark"
 
 # --- 视频合成 ---
 video:
@@ -61,6 +63,14 @@ subtitle:
   outline_width: 2
   position: "bottom"        # "bottom" | "center"
   margin_v: 60
+
+# --- GitHub 仓库抓取 ---
+github:
+  # 抓取模式: "api" (REST API) 或 "clone" (git clone)
+  mode: "api"
+  # GitHub Personal Access Token (可选,用于私有仓库或避免API限流)
+  # 公开仓库留空即可
+  token: ""
 
 # --- 路径 ---
 paths:
