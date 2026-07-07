@@ -240,35 +240,44 @@ class GitHubAgent:
         # 从tree文本中提取文件路径
         file_paths = []
         for line in tree:
-            if line.startswith("📄 "):
-                path = line[3:]
-                # 判断是否是核心文件
-                basename = os.path.basename(path)
-                is_core = False
+            # 提取路径: "📄 path" (emoji=1 char + space=1 char = 2 chars prefix)
+            if line.startswith("\U0001f4c4 "):  # 📄 文件
+                path = line[2:]
+            elif line.startswith("\U0001f4c1 "):  # 📁 目录
+                continue
+            else:
+                continue  # 跳过无前缀或错误格式
 
-                # 优先级1: 文件名包含关键词
-                for kw in CORE_FILE_KEYWORDS:
-                    if kw in basename.lower():
-                        is_core = True
-                        break
+            if not path or path.startswith("("):
+                continue
 
-                # 优先级2: SKILL.md 等特殊文件
-                special_files = ["SKILL.md", "skill.md", "__init__.py", "setup.py", "pyproject.toml"]
-                if basename in special_files:
+            # 判断是否是核心文件
+            basename = os.path.basename(path)
+            is_core = False
+
+            # 优先级1: 文件名包含关键词
+            for kw in CORE_FILE_KEYWORDS:
+                if kw in basename.lower():
                     is_core = True
+                    break
 
-                # 优先级3: src/ 下的 .py 文件
-                if path.startswith("src/") and path.endswith(".py"):
-                    is_core = True
+            # 优先级2: SKILL.md 等特殊文件
+            special_files = ["SKILL.md", "skill.md", "__init__.py", "setup.py", "pyproject.toml"]
+            if basename in special_files:
+                is_core = True
 
-                # 排除太大或无关的文件
-                exclude_exts = [".png", ".jpg", ".gif", ".svg", ".mp4", ".wav",
-                                ".ico", ".woff", ".ttf", ".otf", ".eot", ".css"]
-                if any(path.endswith(ext) for ext in exclude_exts):
-                    continue
+            # 优先级3: src/ 下的 .py 文件
+            if path.startswith("src/") and path.endswith(".py"):
+                is_core = True
 
-                if is_core:
-                    file_paths.append(path)
+            # 排除太大或无关的文件
+            exclude_exts = [".png", ".jpg", ".gif", ".svg", ".mp4", ".wav",
+                            ".ico", ".woff", ".ttf", ".otf", ".eot", ".css"]
+            if any(path.endswith(ext) for ext in exclude_exts):
+                continue
+
+            if is_core:
+                file_paths.append(path)
 
         # 最多抓取5个核心文件
         core_files = []
@@ -287,6 +296,11 @@ class GitHubAgent:
                         if len(lines) > MAX_FILE_LINES:
                             content = "\n".join(lines[:MAX_FILE_LINES]) + "\n... (截断)"
                         core_files.append({"path": path, "content": content})
+                elif resp.status_code == 403:
+                    print(f"  [GitHubAgent] GitHub API 限流,跳过 {path}")
+                    break  # 限流了,后续也会失败
+                else:
+                    print(f"  [GitHubAgent] 文件 {path} 获取失败: HTTP {resp.status_code}")
             except Exception as e:
                 print(f"  [GitHubAgent] 文件 {path} 抓取失败: {e}")
 
@@ -340,19 +354,22 @@ class GitHubAgent:
         # 核心代码文件
         core_files = []
         for line in paths:
-            if line.startswith("📄 "):
-                path = line[3:]
-                basename = os.path.basename(path)
-                is_core = False
-                for kw in CORE_FILE_KEYWORDS:
-                    if kw in basename.lower():
-                        is_core = True
-                        break
-                special_files = ["SKILL.md", "skill.md", "__init__.py", "setup.py", "pyproject.toml"]
-                if basename in special_files:
+            # 📄 emoji is 1 char in Python 3, + space = 2 chars total
+            if line.startswith("\U0001f4c4 "):
+                path = line[2:]
+            else:
+                continue
+            basename = os.path.basename(path)
+            is_core = False
+            for kw in CORE_FILE_KEYWORDS:
+                if kw in basename.lower():
                     is_core = True
-                if path.startswith("src/") and path.endswith(".py"):
-                    is_core = True
+                    break
+            special_files = ["SKILL.md", "skill.md", "__init__.py", "setup.py", "pyproject.toml"]
+            if basename in special_files:
+                is_core = True
+            if path.startswith("src/") and path.endswith(".py"):
+                is_core = True
                 if is_core:
                     full_path = os.path.join(clone_dir, path)
                     if os.path.exists(full_path):

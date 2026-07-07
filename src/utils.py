@@ -123,17 +123,22 @@ def load_progress(task_dir: str) -> Dict[str, Any]:
 
 
 def get_last_completed_stage(task_dir: str) -> Optional[str]:
-    """获取最后一个已完成的阶段"""
+    """
+    获取最后一个已完成的阶段。
+    illustrations_done 是可选阶段(仅启用AI配图时触发),跳过时不影响后续判断。
+    """
     progress = load_progress(task_dir)
+    last_completed = None
     for stage in PROGRESS_STAGES:
-        if not progress.get(stage):
-            # 找到第一个未完成的,返回前一个
-            idx = PROGRESS_STAGES.index(stage)
-            if idx == 0:
-                return None
-            return PROGRESS_STAGES[idx - 1]
-    # 全部完成
-    return PROGRESS_STAGES[-1]
+        if progress.get(stage):
+            last_completed = stage
+        elif stage == "illustrations_done":
+            # 可选阶段,跳过不阻断
+            continue
+        else:
+            # 遇到未完成的必需阶段,返回上一个已完成的
+            break
+    return last_completed
 
 
 def _now_iso() -> str:
