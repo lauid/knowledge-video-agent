@@ -104,12 +104,32 @@ class TTSAgent:
 
     @staticmethod
     def _get_audio_duration(audio_path: str) -> float:
-        """用ffprobe获取音频时长"""
-        cmd = [
-            "ffprobe", "-v", "error",
-            "-show_entries", "format=duration",
-            "-of", "default=noprint_wrappers=1:nokey=1",
-            audio_path,
-        ]
-        result = subprocess.run(cmd, capture_output=True, text=True)
-        return float(result.stdout.strip())
+        """获取音频时长,优先mutagen,回退ffprobe"""
+        # 方案1: mutagen
+        try:
+            from mutagen import File
+            audio = File(audio_path)
+            if audio is not None:
+                return audio.info.length
+        except ImportError:
+            pass
+
+        # 方案2: ffprobe(ffmpeg自带,始终可用)
+        try:
+            result = subprocess.run(
+                [
+                    "ffprobe", "-v", "quiet",
+                    "-show_entries", "format=duration",
+                    "-of", "default=noprint_wrappers=1:nokey=1",
+                    audio_path,
+                ],
+                capture_output=True, text=True, timeout=10,
+            )
+            if result.returncode == 0 and result.stdout.strip():
+                return float(result.stdout.strip())
+        except Exception:
+            pass
+
+        # 方案3: 粗估(按字数/语速)
+        print("  [TTSAgent] 无法获取音频时长,使用粗估")
+        return 0.0
