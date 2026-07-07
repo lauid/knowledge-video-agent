@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1920px;
+    height: 1080px;
+    font-family: "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+  }
+
+  .slide {
+    width: 1920px;
+    height: 1080px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    color: #d4d4d4;
+    /* VS Code 风格深色背景 */
+    background:
+      radial-gradient(ellipse at top right, rgba(0, 122, 204, 0.15), transparent 60%),
+      radial-gradient(ellipse at bottom left, rgba(86, 182, 139, 0.1), transparent 60%),
+      linear-gradient(135deg, #1e1e1e 0%, #1a1a2e 50%, #1e1e3e 100%);
+    overflow: hidden;
+  }
+
+  /* ---- 顶部代码窗口标题栏 ---- */
+  .title-bar {
+    height: 56px;
+    background: rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .traffic-lights {
+    display: flex;
+    gap: 10px;
+  }
+  .light {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+  }
+  .light.red { background: #ff5f57; }
+  .light.yellow { background: #febc2e; }
+  .light.green { background: #28c840; }
+  .title-bar .filename {
+    font-family: "JetBrains Mono", "Consolas", monospace;
+    font-size: 22px;
+    color: rgba(255, 255, 255, 0.5);
+    margin-left: 20px;
+  }
+
+  /* ---- 装饰性网格背景 ---- */
+  .grid-bg {
+    position: absolute;
+    top: 56px; left: 0; right: 0; bottom: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  /* ---- 内容区 ---- */
+  .content {
+    flex: 1;
+    padding: 70px 100px 50px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ---- 行号 + 标题 ---- */
+  .heading-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 16px;
+  }
+  .line-number {
+    font-family: "JetBrains Mono", "Consolas", monospace;
+    font-size: 32px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.25);
+    min-width: 60px;
+    text-align: right;
+  }
+  .heading {
+    font-size: 68px;
+    font-weight: 900;
+    line-height: 1.25;
+    color: #ffffff;
+  }
+  .heading-accent {
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, #56b89d, #007acc, transparent);
+    margin-bottom: 50px;
+    margin-left: 84px;
+    max-width: 600px;
+    border-radius: 2px;
+  }
+
+  /* ---- 要点列表(代码注释风格) ---- */
+  .bullets {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    flex: 1;
+    margin-left: 84px;
+  }
+  .bullet {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    font-size: 42px;
+    line-height: 1.5;
+    font-weight: 400;
+    color: #d4d4d4;
+  }
+  .bullet .comment-mark {
+    flex-shrink: 0;
+    font-family: "JetBrains Mono", "Consolas", monospace;
+    font-size: 38px;
+    font-weight: 700;
+    color: #56b89d;
+    margin-top: 2px;
+  }
+  .bullet .code-ref {
+    color: #56b89d;
+    font-family: "JetBrains Mono", "Consolas", monospace;
+    font-size: 36px;
+    background: rgba(86, 184, 157, 0.1);
+    padding: 2px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(86, 184, 157, 0.2);
+  }
+
+  /* ---- 底部状态栏(VS Code 风格) ---- */
+  .status-bar {
+    height: 44px;
+    background: #007acc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 100px;
+    font-family: "JetBrains Mono", "Consolas", monospace;
+    font-size: 22px;
+    color: #ffffff;
+    flex-shrink: 0;
+    z-index: 3;
+  }
+  .status-bar .left {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+  .status-bar .branch-icon {
+    opacity: 0.8;
+  }
+  .status-bar .right {
+    display: flex;
+    gap: 20px;
+    opacity: 0.9;
+  }
+
+  /* ---- 可选配图 ---- */
+  .illustration {
+    position: absolute;
+    right: 80px;
+    bottom: 100px;
+    width: 400px;
+    height: 400px;
+    object-fit: contain;
+    opacity: 0.9;
+    border-radius: 16px;
+    z-index: 1;
+  }
+</style>
+</head>
+<body>
+  <div class="slide">
+    <!-- 代码窗口标题栏 -->
+    <div class="title-bar">
+      <div class="traffic-lights">
+        <span class="light red"></span>
+        <span class="light yellow"></span>
+        <span class="light green"></span>
+      </div>
+      <span class="filename">{{ topic }} - README.md</span>
+    </div>
+
+    <div class="grid-bg"></div>
+
+    <div class="content">
+      <!-- 标题行(带行号) -->
+      <div class="heading-row">
+        <span class="line-number">{{ segment.id }}</span>
+        <h1 class="heading">{{ segment.heading }}</h1>
+      </div>
+      <div class="heading-accent"></div>
+
+      <!-- 要点列表(代码注释风格) -->
+      <div class="bullets">
+        {% for bullet in segment.bullets %}
+        <div class="bullet">
+          {% if "核心代码:" in bullet or "核心代码：" in bullet %}
+            <span class="comment-mark">//</span>
+            <span>{{ bullet }}</span>
+          {% else %}
+            <span class="comment-mark">#</span>
+            <span>{{ bullet }}</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if illustration_url %}
+    <img class="illustration" src="{{ illustration_url }}" alt="">
+    {% endif %}
+
+    <!-- 底部状态栏 -->
+    <div class="status-bar">
+      <div class="left">
+        <span class="branch-icon">* main</span>
+        <span>PART {{ "%02d" % segment.id }}</span>
+      </div>
+      <div class="right">
+        <span>UTF-8</span>
+        <span>Markdown</span>
+        <span>Ln {{ segment.id }}, Col 1</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
