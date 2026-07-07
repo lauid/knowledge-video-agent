@@ -53,23 +53,32 @@ class TTSAgent:
             raise ValueError(f"不支持的TTS provider: {self.provider}")
 
     def _edge_tts(self, text: str, output_path: str):
-        """使用 edge-tts(免费,无需API key)"""
+        """使用 edge-tts(免费,无需API key) - 直接调用Python API"""
+        import asyncio
+        import edge_tts
+
         edge_cfg = self.config.get("edge", {})
         voice = edge_cfg.get("voice", "zh-CN-XiaoxiaoNeural")
         rate = edge_cfg.get("rate", "+0%")
         volume = edge_cfg.get("volume", "+0%")
 
-        cmd = [
-            "edge-tts",
-            "--voice", voice,
-            "--rate", rate,
-            "--volume", volume,
-            "--text", text,
-            "--write-media", output_path,
-        ]
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
-        if result.returncode != 0:
-            raise RuntimeError(f"edge-tts失败: {result.stderr}")
+        async def _synth():
+            communicate = edge_tts.Communicate(
+                text=text,
+                voice=voice,
+                rate=rate,
+                volume=volume,
+            )
+            await communicate.save(output_path)
+
+        try:
+            asyncio.run(_synth())
+        except RuntimeError:
+            # 如果已有event loop,用get_event_loop
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            loop.run_until_complete(_synth())
+            loop.close()
 
     def _openai_tts(self, text: str, output_path: str):
         """使用 OpenAI TTS API"""

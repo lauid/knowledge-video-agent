@@ -24,7 +24,8 @@ class SlideAgent:
         self.width = slide_cfg.get("width", 1920)
         self.height = slide_cfg.get("height", 1080)
         # 模板名(不带路径),默认 modern_dark
-        self.template_name = slide_cfg.get("template", "modern_dark.html")
+        raw_name = slide_cfg.get("template", "modern_dark")
+        self.template_name = raw_name if raw_name.endswith(".html") else f"{raw_name}.html"
 
         # Jinja2 环境
         self.env = Environment(
